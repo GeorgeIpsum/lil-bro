@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Fake codex CLI for lil-bro tests: records argv, consumes stdin, emits
+# canned JSONL events on stdout and a canned reply to the -o file.
+set -euo pipefail
+
+printf '%s\n' "$*" >> "${CODEX_STUB_LOG:?CODEX_STUB_LOG must be set}"
+
+if [[ "${CODEX_STUB_FAIL:-0}" == "1" ]]; then
+  echo "401 Unauthorized: please run codex login" >&2
+  exit 1
+fi
+
+out=""
+prev=""
+for a in "$@"; do
+  if [[ "$prev" == "-o" || "$prev" == "--output-last-message" ]]; then
+    out="$a"
+  fi
+  prev="$a"
+done
+
+cat > /dev/null   # consume the prompt piped on stdin
+
+reply="${CODEX_STUB_REPLY:-Stub review of the target.
+
+VERDICT
+F1: OPEN — stub finding}"
+if [[ -n "$out" ]]; then
+  printf '%s\n' "$reply" > "$out"
+fi
+
+if [[ "${1:-}" == "exec" && "${2:-}" != "resume" ]]; then
+  printf '{"type":"thread.started","thread_id":"stub-thread-123"}\n'
+fi
+printf '{"type":"turn.completed"}\n'
