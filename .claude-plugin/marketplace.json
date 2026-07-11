@@ -1,0 +1,13 @@
+{
+  "name": "lil-bro",
+  "owner": {
+    "name": "g1n"
+  },
+  "plugins": [
+    {
+      "name": "lil-bro",
+      "source": "./",
+      "description": "Claude-vs-Codex argumentative review debate skill"
+    }
+  ]
+}
