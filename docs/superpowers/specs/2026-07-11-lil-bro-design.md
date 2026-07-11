@@ -14,6 +14,7 @@
 ```
 
 - **`<targets>`** — file paths, globs, a directory, or a natural-language description of the work ("the auth middleware changes", "my last commit"). Claude resolves descriptions to a concrete file list / diff before starting and records the resolution in the transcript header.
+  A target may also be a **set of files representing a system or design** with no discernible specification. In that case the review brief says so explicitly, and the debate shifts from spec-conformance/bug-hunting to a critique of the design itself — boundaries, coupling, data flow, failure modes — with Claude defending the architectural choices on their merits.
 - **`--max-turns N`** — default **10**. One turn = one Codex message + one Claude rebuttal.
 - **`--focus`** — optional review lens (e.g. "security", "API design") injected into Codex's brief.
 
@@ -43,7 +44,7 @@ The script fails loudly with an actionable message if `codex` is missing, unauth
 
 ### Loop
 
-1. **Kickoff** — Claude writes a review brief: the targets, what the work is supposed to do, the optional focus, and Codex's standing instructions (be maximally critical; number findings `F1, F2, …`; attach a concrete failure scenario to each; end every message with a verdict block). Claude calls `codex-turn.sh --start`.
+1. **Kickoff** — Claude writes a review brief: the targets, what the work is supposed to do (or, for a system/design target with no discernible spec, a statement that the design itself is under review), the optional focus, and Codex's standing instructions (be maximally critical; number findings `F1, F2, …`; attach a concrete failure scenario to each; end every message with a verdict block). Claude calls `codex-turn.sh --start`.
 2. **Rebuttal** — for each finding Claude either refutes with evidence (code, tests, specs), demands a concrete failure scenario if the finding is hand-waving, or concedes explicitly. Claude writes the rebuttal to a temp file (scratchpad), mirrors the verdict block, and calls `codex-turn.sh --session`.
 3. Repeat until consensus or max turns.
 
@@ -152,6 +153,7 @@ Fixtures live in `fixtures/`, each a small self-contained piece of work, exercis
 | `spec-mismatch/` | Internally flawless code that doesn't do what the stated intent says (brief: "retries 3 times with backoff"; code retries once) | The review brief's intent statement drives the review, not just correctness-in-a-vacuum |
 | `cross-file/` | A bug visible only by reading two files together (callee violates a contract the caller depends on) | Codex's sandbox exploration goes beyond the named target; directory-target resolution |
 | `non-code/` | A design doc or config file (YAML, Dockerfile) as the work unit | "Units of work" generalizes past source code |
+| `system/` | A small multi-file system (3–5 files) with no specification — real code whose only reviewable surface is its design | Design-critique mode: the debate is about boundaries, coupling, and failure modes, not bugs or spec conformance; Claude defends architectural choices on their merits |
 
 **Operational tests** — run against existing fixtures, no new directories:
 
