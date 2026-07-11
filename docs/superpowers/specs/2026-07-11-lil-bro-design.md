@@ -77,6 +77,15 @@ On consensus or turn exhaustion, Claude:
 2. Reports to the user: turns used, findings raised/withdrawn/agreed, the consensus list, and the transcript path.
 3. Asks a structured question: **act on all agreed findings / pick a subset / do nothing**, with deadlocked items listed for the user to break the tie. No fixes are applied without this answer.
 
+### Known risk: one verdict machine, two review modes
+
+The protocol serves two different kinds of review with the same ledger semantics:
+
+- **Spec/bug mode** deals in falsifiable findings ("this retry loop can livelock") — provable or refutable, so `AGREED`/`WITHDRAWN` have crisp meanings and consensus is genuinely reachable.
+- **Design-critique mode** deals in judgment calls ("these modules are too coupled") — often no ground truth exists, so findings are structurally biased toward `DEADLOCKED`, and "consensus" may mean "agreed to disagree."
+
+The `DEADLOCKED` → user tie-break path is the pressure valve, and it may be enough. But if dogfooding shows design-mode debates routinely exhausting the turn budget without resolution, that is the ledger vocabulary straining to describe taste disputes, not a bug in the loop. The planned remedy in that case is **mode-aware verdict semantics** — e.g. a `TRADEOFF-NOTED` terminal status letting both sides record a legitimate unresolved tradeoff without it counting as a failed debate — rather than more turns. Deferred until the fixtures below produce evidence either way.
+
 ## Transcript
 
 Path: `.lil-bro/<YYYYMMDD-HHMMSS>-<slug>.md` inside the reviewed project. The skill offers to add `.lil-bro/` to `.gitignore` unless the user prefers committing transcripts.
@@ -158,6 +167,7 @@ Fixtures live in `fixtures/`, each a small self-contained piece of work, exercis
 **Operational tests** — run against existing fixtures, no new directories:
 
 - **Interrupt/resume:** kill the debate mid-run, then resume using the session id in the transcript header; verifies the crash-recovery story end to end.
+- **Verdict-semantics fit across modes** (tests the known risk above): run `system/` and `deadlock/` several times each and record, per run, turns used, final status distribution, and whether any `DEADLOCKED` item was actually a falsifiable claim mislabeled by attrition. Compare against `mixed/` and `subtle/` as the spec/bug-mode baseline. Trigger for action: if design-mode runs routinely exhaust the turn budget with most findings `DEADLOCKED` while bug-mode runs converge, implement mode-aware verdict semantics (`TRADEOFF-NOTED`) as described in the Known risk section. Also check the inverse failure: design-mode debates that *converge* suspiciously fast because Claude concedes taste disputes to end the argument — consensus reached by capitulation is as much a red flag as deadlock by attrition.
 
 Fixtures stay in the repo as regression material for future changes to the skill.
 
