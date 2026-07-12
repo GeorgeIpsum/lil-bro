@@ -97,7 +97,7 @@ case "$MODE" in
     # partial transcript (spec: crash recovery).
     append "Turn $TURN — Claude" "$INPUT"
 
-    CMD=(codex exec resume "$SESSION" --json -o "$REPLY")
+    CMD=(codex exec resume "$SESSION" --skip-git-repo-check --json -o "$REPLY")
     [[ -n "$MODEL" ]] && CMD+=(-m "$MODEL")
     CMD+=(-)
     run_codex "${CMD[@]}"

@@ -110,6 +110,7 @@ begin "resume passes the session id to codex"
 echo "brief" | "$SCRIPT" --start --project "$TMP" --transcript "$T" > /dev/null 2>&1
 echo "rebuttal" | "$SCRIPT" --session stub-thread-123 --transcript "$T" --turn 1 > /dev/null 2>&1
 check "resume subcommand with id" grep -q 'exec resume stub-thread-123' "$CODEX_STUB_LOG"
+check "resume skips git check" grep -q -- 'exec resume stub-thread-123 --skip-git-repo-check' "$CODEX_STUB_LOG"
 end
 
 # ------------------------------------------------------------ error handling

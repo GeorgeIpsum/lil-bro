@@ -16,6 +16,8 @@ pasting that fixture's "brief intent" into the debate brief. `spec-mismatch/`
 MUST include its intent sentence verbatim; `system/` MUST state "there is no
 specification; the design itself is under review."
 
+**Isolation (mandatory):** copy the fixture directory alone to a temp location outside this repo (`cp -R fixtures/<name> "$(mktemp -d)"/<name>`) and pass the copy as the debate's project. Codex's read-only sandbox bounds writes, not reads — run from inside the repo, it can silently read `fixtures/README.md` and "find" the planted flaws, and a reviewer that never cites the README is undetectable from the transcript. The discard-on-citation rule below is only a secondary tripwire.
+
 Record per run, in a results table in this file (append below):
 
 | fixture | date | turns used | raised | agreed | withdrawn | deadlocked | pass criteria met? | notes |
