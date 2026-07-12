@@ -15,7 +15,7 @@ the consensus is reported, and nothing gets fixed until you say so.
 ## Install
 
 ```
-/plugin marketplace add g1n/lil-bro
+/plugin marketplace add GeorgeIpsum/lil-bro
 /plugin install lil-bro
 ```
 
