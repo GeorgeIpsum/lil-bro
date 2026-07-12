@@ -124,4 +124,4 @@ If codex dies mid-debate, the transcript is intact up to the failure and the
 session id is in its header. Resume with the same `--session <id> --turn <n>`
 call (re-send your last rebuttal if it never got an answer). This works even
 from a fresh Claude session: read the transcript, rebuild your ledger from
-the verdict blocks, continue.
+the verdict blocks, continue. If a crash retry left duplicate `## Turn N — Claude` sections, the last one is authoritative — note the duplication in the `## Consensus` section.
