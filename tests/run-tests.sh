@@ -16,7 +16,7 @@ begin() {  # begin <test name> — fresh sandbox + stub env
   TMP="$(mktemp -d)"
   export CODEX_STUB_LOG="$TMP/codex-argv.log"
   export PATH="$STUBS:$PATH_ORIG"
-  unset CODEX_STUB_FAIL CODEX_STUB_REPLY CODEX_STUB_ID_FIELD
+  unset CODEX_STUB_FAIL CODEX_STUB_REPLY CODEX_STUB_ID_FIELD CODEX_STUB_RESUME_ID
   T="$TMP/transcript.md"
   ERR=0
 }
@@ -111,6 +111,17 @@ echo "brief" | "$SCRIPT" --start --project "$TMP" --transcript "$T" > /dev/null 
 echo "rebuttal" | "$SCRIPT" --session stub-thread-123 --transcript "$T" --turn 1 > /dev/null 2>&1
 check "resume subcommand with id" grep -q 'exec resume stub-thread-123' "$CODEX_STUB_LOG"
 check "resume skips git check" grep -q -- 'exec resume stub-thread-123 --skip-git-repo-check' "$CODEX_STUB_LOG"
+check "resume pins read-only sandbox" grep -qF -- '-c sandbox_mode="read-only"' "$CODEX_STUB_LOG"
+end
+
+begin "resume aborts when codex lands on a different session"
+echo "brief" | "$SCRIPT" --start --project "$TMP" --transcript "$T" > /dev/null 2>&1
+cp "$T" "$TMP/before"
+export CODEX_STUB_RESUME_ID="some-other-thread"
+echo "rebuttal" | "$SCRIPT" --session stub-thread-123 --transcript "$T" --turn 1 > /dev/null 2>"$TMP/err"
+check "non-zero exit"          test "$?" -ne 0
+check "explains the mismatch"  grep -qi 'resumed a different session' "$TMP/err"
+check "no codex reply appended" bash -c '! grep -q "Turn 2 — Codex" "'"$T"'"'
 end
 
 # ------------------------------------------------------------ error handling

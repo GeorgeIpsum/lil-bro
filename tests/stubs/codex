@@ -29,7 +29,11 @@ if [[ -n "$out" ]]; then
   printf '%s\n' "$reply" > "$out"
 fi
 
-if [[ "${1:-}" == "exec" && "${2:-}" != "resume" ]]; then
+if [[ "${1:-}" == "exec" && "${2:-}" == "resume" ]]; then
+  # Echo back the resumed thread id ($3) so the script's session-match guard
+  # passes; CODEX_STUB_RESUME_ID forces a mismatch for the guard's test.
+  printf '{"type":"thread.started","thread_id":"%s"}\n' "${CODEX_STUB_RESUME_ID:-${3:-}}"
+elif [[ "${1:-}" == "exec" ]]; then
   case "${CODEX_STUB_ID_FIELD:-thread_id}" in
     thread_id)  printf '{"type":"thread.started","thread_id":"stub-thread-123"}\n' ;;
     session_id) printf '{"type":"thread.started","session_id":"stub-thread-123"}\n' ;;

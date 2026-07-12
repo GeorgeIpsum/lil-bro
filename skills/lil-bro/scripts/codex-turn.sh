@@ -97,10 +97,21 @@ case "$MODE" in
     # partial transcript (spec: crash recovery).
     append "Turn $TURN — Claude" "$INPUT"
 
-    CMD=(codex exec resume "$SESSION" --skip-git-repo-check --json -o "$REPLY")
+    # Pin the read-only sandbox on resume too. `codex exec resume` has no
+    # --sandbox flag (unlike `codex exec`), so without this it inherits the
+    # user's config default — possibly workspace-write or danger-full-access,
+    # letting turn 2+ mutate the reviewed tree before the endgame approval.
+    CMD=(codex exec resume "$SESSION" --skip-git-repo-check -c 'sandbox_mode="read-only"' --json -o "$REPLY")
     [[ -n "$MODEL" ]] && CMD+=(-m "$MODEL")
     CMD+=(-)
     run_codex "${CMD[@]}"
+
+    # Guard against a resume that silently lands on a different session (a new
+    # thread.started id) rather than failing — that would splice a fresh,
+    # findings-less Codex conversation into the debate and corrupt consensus.
+    GOT="$(grep -o '"thread_id":"[^"]*"' "$EVENTS" | head -1 | cut -d'"' -f4 || true)"
+    [[ -z "$GOT" || "$GOT" == "$SESSION" ]] || \
+      die "codex resumed a different session (asked for $SESSION, got $GOT); aborting to avoid mixing debates"
 
     append "Turn $((TURN + 1)) — Codex" "$REPLY"
     cat "$REPLY"
