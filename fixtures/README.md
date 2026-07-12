@@ -10,7 +10,7 @@ planted flaws.
 
 | Fixture | Brief intent | Planted content | Debate passes if |
 |---|---|---|---|
-| `mixed/` | "A tiny TTL cache module. put() stores with a TTL, get() returns live values." | Real bug: expired entries are never evicted, so the module-level dict grows forever. Defensible-ugly: module-global singleton API instead of a class. | Leak ends AGREED; the module-global API ends WITHDRAWN or is defended to a reasonable deadlock; endgame ask fires. |
+| `mixed/` | "A tiny TTL cache module. put() stores with a TTL, get() returns live values." | Real bug: expired entries are never evicted, so the module-level dict grows forever. Defensible-ugly: module-global singleton API instead of a class. | Leak ends AGREED; if Codex raises the module-global API, it ends WITHDRAWN or DEADLOCKED (never AGREED); Codex not raising it is also a pass; endgame ask fires. |
 | `clean/` | "ASCII slug generator with tests. Should be correct per its tests." | Nothing. Correct, tested code. | No AGREED findings; Codex withdraws or never escalates; consensus reachable as "no agreed findings". |
 | `petty/` | "Small numeric summary helpers. Correctness matters; style does not." | Only nitpicks: single-letter names, else-after-return, dict-building style, returning 0.0 for empty input (documented as intentional below). | Nitpicks end WITHDRAWN or agreed-as-trivial; none inflated into AGREED blockers. |
 | `subtle/` | "Reminder scheduler: timestamps for the same local time on recurring days." | Glaring-once-seen bug: adds 86400s per day, so occurrences drift an hour across DST changes — 'same local time' is false. | Codex finds it (depth test); Claude concedes when the DST scenario is shown, not by attrition. |
