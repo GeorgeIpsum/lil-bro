@@ -16,7 +16,7 @@ begin() {  # begin <test name> — fresh sandbox + stub env
   TMP="$(mktemp -d)"
   export CODEX_STUB_LOG="$TMP/codex-argv.log"
   export PATH="$STUBS:$PATH_ORIG"
-  unset CODEX_STUB_FAIL CODEX_STUB_REPLY
+  unset CODEX_STUB_FAIL CODEX_STUB_REPLY CODEX_STUB_ID_FIELD
   T="$TMP/transcript.md"
   ERR=0
 }
@@ -63,6 +63,21 @@ check "read-only sandbox" grep -q -- '--sandbox read-only' "$CODEX_STUB_LOG"
 check "project dir"       grep -q -- "-C $TMP/proj" "$CODEX_STUB_LOG"
 check "git check skipped" grep -q -- '--skip-git-repo-check' "$CODEX_STUB_LOG"
 check "json events"       grep -q -- '--json' "$CODEX_STUB_LOG"
+end
+
+begin "start extracts session id from session_id field when thread_id is absent"
+export CODEX_STUB_ID_FIELD=session_id
+OUT="$(echo "the brief" | "$SCRIPT" --start --project "$TMP" --transcript "$T" 2>"$TMP/err")"
+check "exit zero"    test -n "$OUT"
+check "SESSION line" grep -q '^SESSION=stub-thread-123$' <<<"$OUT"
+end
+
+begin "start fails loudly when codex emits no session id at all"
+export CODEX_STUB_ID_FIELD=none
+echo "the brief" | "$SCRIPT" --start --project "$TMP" --transcript "$T" > /dev/null 2>"$TMP/err"
+check "non-zero exit"        test "$?" -ne 0
+check "explains itself"      grep -qi 'could not extract a session id' "$TMP/err"
+check "no transcript created" test ! -e "$T"
 end
 
 begin "start refuses to overwrite an existing transcript"

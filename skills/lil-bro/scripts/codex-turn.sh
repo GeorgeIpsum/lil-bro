@@ -66,9 +66,9 @@ case "$MODE" in
     CMD+=(-)
     run_codex "${CMD[@]}"
 
-    SESSION="$(grep -o '"thread_id":"[^"]*"' "$EVENTS" | head -1 | cut -d'"' -f4)"
+    SESSION="$(grep -o '"thread_id":"[^"]*"' "$EVENTS" | head -1 | cut -d'"' -f4 || true)"
     if [[ -z "$SESSION" ]]; then
-      SESSION="$(grep -o '"session_id":"[^"]*"' "$EVENTS" | head -1 | cut -d'"' -f4)"
+      SESSION="$(grep -o '"session_id":"[^"]*"' "$EVENTS" | head -1 | cut -d'"' -f4 || true)"
     fi
     [[ -n "$SESSION" ]] || die "could not extract a session id from codex --json events"
 
