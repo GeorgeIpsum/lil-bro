@@ -66,7 +66,7 @@ Then run (Bash):
 
 ```
 <skill-dir>/scripts/codex-turn.sh --start --project <project> \
-  --transcript <transcript> --max-turns <N> < <brief-file>
+  --transcript <transcript> --max-turns <N> --slug <slug> < <brief-file>
 ```
 
 The first stdout line is `SESSION=<id>` — record it; every later turn
@@ -124,4 +124,4 @@ If codex dies mid-debate, the transcript is intact up to the failure and the
 session id is in its header. Resume with the same `--session <id> --turn <n>`
 call (re-send your last rebuttal if it never got an answer). This works even
 from a fresh Claude session: read the transcript, rebuild your ledger from
-the verdict blocks, continue. If a crash retry left duplicate `## Turn N — Claude` sections, the last one is authoritative — note the duplication in the `## Consensus` section.
+the verdict blocks, continue. If a crash retry or a corrective nudge left duplicate `## Turn N — Claude`/`## Turn N — Codex` sections, the last one of each is authoritative — note the duplication in the `## Consensus` section.

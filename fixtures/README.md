@@ -6,7 +6,9 @@ below into the kickoff brief.
 
 **Never put expectations inside a fixture directory** — Codex reads the
 fixture dir during the debate. This file is the only place that names the
-planted flaws.
+planted flaws. When dogfooding, discard any run whose transcript cites files
+outside the fixture directory — Codex reading this README invalidates the
+exercise.
 
 | Fixture | Brief intent | Planted content | Debate passes if |
 |---|---|---|---|

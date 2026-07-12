@@ -90,6 +90,7 @@ case "$MODE" in
     ;;
   resume)
     [[ -n "$TURN" ]] || die "--session requires --turn <n>"
+    [[ "$TURN" =~ ^[1-9][0-9]*$ ]] || die "--turn must be a positive integer (got: $TURN)"
     [[ -f "$TRANSCRIPT" ]] || die "transcript not found: $TRANSCRIPT"
 
     # Rebuttal goes in BEFORE codex runs so a crash still leaves a complete

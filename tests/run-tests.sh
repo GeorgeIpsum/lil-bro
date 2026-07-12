@@ -37,7 +37,7 @@ end() {
 
 begin "start prints SESSION line, blank line, then reply"
 OUT="$(echo "the brief" | "$SCRIPT" --start --project "$TMP" --transcript "$T" 2>"$TMP/err")"
-check "exit zero" test -n "$OUT"
+check "output non-empty" test -n "$OUT"
 check "SESSION line" grep -q '^SESSION=stub-thread-123$' <<<"$OUT"
 check "reply on stdout" grep -qF 'Stub review of the target.' <<<"$OUT"
 check "second line blank" test -z "$(sed -n '2p' <<<"$OUT")"
@@ -141,6 +141,15 @@ begin "resume without --turn is a usage error"
 echo "x" | "$SCRIPT" --session abc --transcript "$T" > /dev/null 2>"$TMP/err"
 check "non-zero exit" test "$?" -ne 0
 check "names the flag" grep -q -- '--turn' "$TMP/err"
+end
+
+begin "resume rejects non-numeric --turn before touching the transcript"
+echo "brief" | "$SCRIPT" --start --project "$TMP" --transcript "$T" > /dev/null 2>&1
+cp "$T" "$TMP/before"
+echo "rebuttal" | "$SCRIPT" --session stub-thread-123 --transcript "$T" --turn 2x > /dev/null 2>"$TMP/err"
+check "non-zero exit"        test "$?" -ne 0
+check "explains itself"      grep -qi -- '--turn must be a positive integer' "$TMP/err"
+check "transcript unchanged" cmp -s "$T" "$TMP/before"
 end
 
 # -------------------------------------------------------------------- report
