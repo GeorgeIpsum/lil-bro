@@ -102,7 +102,7 @@ Path: `.lil-bro/<YYYYMMDD-HHMMSS>-<slug>.md` inside the reviewed project. The sk
 ## Consensus
 ```
 
-The script appends each message verbatim as it happens, so an interrupted run leaves a complete partial transcript.
+The script appends each message verbatim as it happens, so from the first successful turn onward an interrupted run leaves a complete partial transcript.
 
 ## Error handling
 
